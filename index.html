@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow – Office Task Manager</title>
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Google Font: Inter (modern SaaS style) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- jsPDF (for PDF export) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- =========================
+         Top Navigation Bar
+         ========================= -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark">
+          <span class="brand-icon">✓</span>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">TaskFlow</span>
+          <span class="brand-subtitle">Office Task Manager</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="top-meta">
+          <span id="currentDateLabel"></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- =========================
+         Main Layout
+         ========================= -->
+    <div class="layout">
+      <!-- Sidebar: Filters & Export -->
+      <aside class="sidebar">
+        <section class="sidebar-section">
+          <h2 class="sidebar-title">Filters</h2>
+
+          <!-- Status filters -->
+          <div class="filter-group">
+            <span class="filter-label">Status</span>
+            <div class="chip-row">
+              <button class="chip chip-active" data-status-filter="all" id="statusFilterAll">All</button>
+              <button class="chip" data-status-filter="incomplete" id="statusFilterIncomplete">Incomplete</button>
+              <button class="chip" data-status-filter="completed" id="statusFilterCompleted">Done</button>
+            </div>
+          </div>
+
+          <!-- Date filter for list view -->
+          <div class="filter-group">
+            <span class="filter-label">Date</span>
+            <div class="date-filter-row">
+              <input type="date" id="listDateFilter" />
+              <button class="icon-button" id="clearListDateFilterBtn" title="Clear date filter">
+                ✕
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-title">Exports</h2>
+          <p class="sidebar-help">
+            Download your task history for reporting or sharing.
+          </p>
+          <div class="export-buttons">
+            <button id="exportCsvBtn" class="btn btn-ghost">
+              <span>Export CSV</span>
+            </button>
+            <button id="exportPdfBtn" class="btn btn-ghost">
+              <span>Export PDF</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="sidebar-section sidebar-stats">
+          <h2 class="sidebar-title">Summary</h2>
+          <div class="stat-row">
+            <span>Total Tasks</span>
+            <span id="totalTasksCount">0</span>
+          </div>
+          <div class="stat-row">
+            <span>Completed</span>
+            <span id="completedTasksCount">0</span>
+          </div>
+          <div class="stat-row">
+            <span>Incomplete</span>
+            <span id="incompleteTasksCount">0</span>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Main Content: Views -->
+      <main class="content">
+        <!-- Header row inside content -->
+        <div class="content-header">
+          <!-- View switcher -->
+          <div class="view-switcher">
+            <button class="view-tab view-tab-active" data-view="list" id="listViewTab">
+              List View
+            </button>
+            <button class="view-tab" data-view="calendar" id="calendarViewTab">
+              Calendar View
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== List View ===== -->
+        <section id="listView" class="view view-active">
+          <div id="taskListContainer" class="task-list-container">
+            <!-- Task cards rendered via JavaScript -->
+          </div>
+
+          <!-- Empty state for list -->
+          <div id="listEmptyState" class="empty-state">
+            <div class="empty-icon">📋</div>
+            <div class="empty-title">No tasks yet</div>
+            <div class="empty-text">
+              Use the <strong>“New Task”</strong> button to quickly log your first office task.
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Calendar View ===== -->
+        <section id="calendarView" class="view">
+          <div class="calendar-header">
+            <div class="calendar-month-controls">
+              <button class="icon-button" id="prevMonthBtn" title="Previous month">
+                ‹
+              </button>
+              <h2 id="calendarMonthLabel" class="calendar-month-label">Month Year</h2>
+              <button class="icon-button" id="nextMonthBtn" title="Next month">
+                ›
+              </button>
+            </div>
+            <button class="btn btn-ghost" id="goToTodayBtn">Today</button>
+          </div>
+
+          <!-- Calendar grid -->
+          <div class="calendar-grid">
+            <div class="calendar-weekdays">
+              <div>Sun</div>
+              <div>Mon</div>
+              <div>Tue</div>
+              <div>Wed</div>
+              <div>Thu</div>
+              <div>Fri</div>
+              <div>Sat</div>
+            </div>
+            <div id="calendarDays" class="calendar-days">
+              <!-- Calendar day cells rendered via JavaScript -->
+            </div>
+          </div>
+
+          <!-- Tasks for selected calendar date -->
+          <div class="calendar-tasks-panel">
+            <div class="calendar-tasks-header">
+              <h3 id="selectedDateLabel">Tasks for selected date</h3>
+              <span id="selectedDateCountBadge" class="badge">0</span>
+            </div>
+            <div id="calendarTasksList" class="calendar-tasks-list">
+              <!-- Tasks for selected date rendered via JavaScript -->
+            </div>
+            <div id="calendarEmptyState" class="empty-state small">
+              <div class="empty-icon">🗓️</div>
+              <div class="empty-title">No tasks on this day</div>
+              <div class="empty-text">Pick a date on the calendar or create a new task.</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Floating action button for adding a task -->
+    <button id="openTaskModalBtn" class="fab" title="Add new task">
+      +
+    </button>
+
+    <!-- =========================
+         Task Modal (Create / Edit)
+         ========================= -->
+    <div id="taskModalOverlay" class="modal-overlay" aria-hidden="true">
+      <div class="modal">
+        <header class="modal-header">
+          <h2 id="modalTitle">New Task</h2>
+          <button id="closeTaskModalBtn" class="icon-button" aria-label="Close task form">
+            ✕
+          </button>
+        </header>
+
+        <form id="taskForm" class="modal-form">
+          <!-- Hidden field to store ID in edit mode -->
+          <input type="hidden" id="taskIdField" />
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="taskTitleInput">Task Title <span class="required">*</span></label>
+              <input type="text" id="taskTitleInput" placeholder="e.g. Prepare weekly report" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="taskDescriptionInput">Task Description <span class="required">*</span></label>
+            <textarea id="taskDescriptionInput" rows="2"
+              placeholder="Short summary of what needs to be done" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="taskStepsInput">Steps to Execute</label>
+            <textarea id="taskStepsInput" rows="4"
+              placeholder="1. Open dashboard&#10;2. Export data&#10;3. Create summary slides"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="taskDateInput">Task Date <span class="required">*</span></label>
+              <input type="date" id="taskDateInput" required />
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="cancelTaskBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="saveTaskBtn">
+              <span id="saveTaskBtnText">Create Task</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span>Built with HTML, CSS &amp; Vanilla JavaScript · Local only, no backend</span>
+    </footer>
+  </div>
+
+  <!-- Main App Script -->
+  <script src="script.js"></script>
+</body>
+
+</html>
+
+

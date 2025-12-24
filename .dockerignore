@@ -1,0 +1,9 @@
+# Ignore unnecessary files in Docker build context
+node_modules/
+.git/
+.gitignore
+README.md
+*.md
+.DS_Store
+Thumbs.db
+

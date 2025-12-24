@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  taskflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: taskflow-app
+    ports:
+      - "7000:80"
+    restart: unless-stopped
+    volumes:
+      - ./:/usr/share/nginx/html
+    networks:
+      - taskflow-network
+
+networks:
+  taskflow-network:
+    driver: bridge
